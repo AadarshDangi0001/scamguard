@@ -2509,3 +2509,7 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+.cap::first-letter {
+  text-transform: uppercase;
+}

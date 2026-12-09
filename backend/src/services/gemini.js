@@ -20,9 +20,24 @@ export async function generateJSON({ system, parts, schema }) {
   if (!hasKey()) throw httpError(500, 'GEMINI_API_KEY is missing. Add it to backend/.env and restart the server.');
   const { model } = geminiStatus();
 
+  // Gemini sometimes answers 503 "high demand" or 429 for a few seconds: retry with backoff
   let res;
-  try {
-    res = await fetch(`${API_BASE}/${model}:generateContent`, {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    res = await callOnce();
+    if (![429, 500, 503].includes(res.status) || attempt === 2) break;
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+  }
+
+  async function callOnce() {
+    try {
+      return await fetchGemini();
+    } catch (e) {
+      throw httpError(504, e.name === 'TimeoutError' ? 'Gemini took too long to respond' : 'Could not reach Gemini');
+    }
+  }
+
+  function fetchGemini() {
+    return fetch(`${API_BASE}/${model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       signal: AbortSignal.timeout(60000),
@@ -36,14 +51,13 @@ export async function generateJSON({ system, parts, schema }) {
         },
       }),
     });
-  } catch (e) {
-    throw httpError(504, e.name === 'TimeoutError' ? 'Gemini took too long to respond' : 'Could not reach Gemini');
   }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = data?.error?.message || `Gemini request failed (${res.status})`;
-    throw httpError(res.status === 429 ? 429 : 502, `Gemini: ${msg}`);
+    const busy = res.status === 503 || res.status === 429;
+    throw httpError(busy ? 503 : 502, busy ? 'Gemini is busy right now. Please try again in a few seconds.' : `Gemini: ${msg}`);
   }
 
   const candidate = data?.candidates?.[0];

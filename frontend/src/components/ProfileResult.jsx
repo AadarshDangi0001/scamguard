@@ -31,7 +31,7 @@ export default function ProfileResult({ result, file, imageUrl, preview }) {
             <ScanFace size={18} />
             <div>
               <span className="eyebrow">Photo analysis</span>
-              <h3>{image.type}</h3>
+              <h3 className="cap">{String(image.type || "Image").replace(/_/g, " ")}</h3>
             </div>
           </div>
           <div className="photo-analysis">

@@ -29,7 +29,10 @@ export default function Scan() {
     );
 
   useEffect(() => {
-    if (!file) return setPreview('');
+    if (!file) {
+      setPreview('');
+      return undefined;
+    }
     const url = URL.createObjectURL(file);
     setPreview(url);
     return () => URL.revokeObjectURL(url);
