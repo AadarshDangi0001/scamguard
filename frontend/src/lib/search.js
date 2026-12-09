@@ -1,27 +1,30 @@
 /**
- * Opens Google Lens with the uploaded image in a new tab.
- * Posts the file the same way the "upload an image" button on lens.google.com does.
- * Must be called directly from a click handler, otherwise the popup is blocked.
+ * Copies an image to the clipboard as PNG (the format every browser accepts).
+ * The blob is passed as a Promise so Safari keeps the click "user activation".
  */
-export function openGoogleLensWithFile(file) {
-  const form = document.createElement('form');
-  form.action = `https://lens.google.com/v3/upload?hl=en&st=${Date.now()}`;
-  form.method = 'POST';
-  form.enctype = 'multipart/form-data';
-  form.target = '_blank';
-  form.style.display = 'none';
+export async function copyImageToClipboard(file) {
+  const toPng = async () => {
+    if (file.type === 'image/png') return file;
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    return new Promise((r) => canvas.toBlob(r, 'image/png'));
+  };
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': toPng() })]);
+}
 
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.name = 'encoded_image';
-  const dt = new DataTransfer();
-  dt.items.add(file);
-  input.files = dt.files;
-
-  form.appendChild(input);
-  document.body.appendChild(form);
-  form.submit();
-  form.remove();
+/** Converts HEIC etc. to JPEG so every search engine can read it */
+export async function toJpegIfNeeded(file) {
+  if (['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return file;
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext('2d').drawImage(bitmap, 0, 0);
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.9));
+  return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
 }
 
 /** Engines that accept a public image URL */

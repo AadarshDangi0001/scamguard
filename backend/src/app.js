@@ -3,6 +3,7 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import analyzeRoutes from './routes/analyze.js';
 import profileRoutes from './routes/profile.js';
+import tempImageRoutes from './routes/tempImage.js';
 import { geminiStatus } from './services/gemini.js';
 
 const app = express();
@@ -36,6 +37,8 @@ app.get('/', (_req, res) => res.json({ name: 'ScamGuard AI API', status: 'runnin
 app.get('/api/health', (_req, res) => res.json({ ok: true, gemini: geminiStatus(), allowedOrigins }));
 app.use('/api/analyze', limiter, analyzeRoutes);
 app.use('/api/profile', limiter, profileRoutes);
+app.post('/api/temp-image', limiter); // limit uploads, not the GETs made by search engines
+app.use('/api/temp-image', tempImageRoutes);
 
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));
 

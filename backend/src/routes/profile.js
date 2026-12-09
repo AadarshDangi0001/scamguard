@@ -67,6 +67,7 @@ router.get('/fetch', async (req, res) => {
     ?.replace(/\s*[•|·-]\s*(Instagram|Facebook|X|Twitter|LinkedIn|TikTok|Threads|YouTube|GitHub).*$/i, '')
     .replace(/\s*\(@[\w.]+\).*$/, '')
     .replace(/\s+on (Instagram|Threads|TikTok|X)\b.*$/i, '')
+    .replace(/\s+-\s+(Overview|Repositories|Home)$/i, '')
     .trim() || null;
   if (displayName && /^(log ?in|sign ?up|instagram|facebook|x)$/i.test(displayName)) displayName = null;
 

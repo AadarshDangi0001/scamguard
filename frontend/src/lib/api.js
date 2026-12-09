@@ -32,3 +32,12 @@ export async function fetchImageAsFile(url) {
   const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
   return new File([blob], `profile-photo.${ext}`, { type: blob.type });
 }
+
+export const isLocalApi = /localhost|127\.0\.0\.1/.test(API_URL);
+
+/** Hosts the image on our backend for 15 minutes so search engines can open it by URL */
+export async function uploadTempImage(file) {
+  const fd = new FormData();
+  fd.append('image', file);
+  return request('/api/temp-image', { method: 'POST', body: fd });
+}

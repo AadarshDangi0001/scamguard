@@ -10,9 +10,9 @@ export default function ProfileFetcher({ onUse }) {
   const [error, setError] = useState('');
   const [profile, setProfile] = useState(null);
 
-  const submit = async (e) => {
-    e.preventDefault();
-    if (!url.trim()) return;
+  // Not a <form>: this sits inside the Scan page's form, and nested forms make the browser reload the page
+  const submit = async () => {
+    if (!url.trim() || loading) return;
     setLoading(true);
     setError('');
     setProfile(null);
@@ -36,7 +36,7 @@ export default function ProfileFetcher({ onUse }) {
 
   return (
     <div className="fetcher">
-      <form className="url-input" onSubmit={submit}>
+      <div className="url-input" role="search">
         <Link2 size={17} />
         <input
           type="text"
@@ -44,12 +44,18 @@ export default function ProfileFetcher({ onUse }) {
           placeholder="https://instagram.com/username"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault(); // stop Enter from submitting the outer scan form
+              submit();
+            }
+          }}
           aria-label="Profile URL"
         />
-        <button className="btn btn--dark btn--sm" disabled={loading || !url.trim()}>
+        <button type="button" className="btn btn--dark btn--sm" onClick={submit} disabled={loading || !url.trim()}>
           {loading ? <LoaderCircle size={15} className="spin" /> : 'Fetch'}
         </button>
-      </form>
+      </div>
       <p className="hint">
         <Info size={13} /> Reads only the public link preview of the page. Some platforms hide details behind a login,
         then fill them in manually below.

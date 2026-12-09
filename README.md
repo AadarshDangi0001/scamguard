@@ -8,7 +8,7 @@ Upload a profile photo (plus optional details) and get a risk percentage showing
 - **Profile scan**: upload, drag-and-drop or paste (Ctrl/Cmd+V) a profile photo and get a 0–100% risk score with a verdict
 - **Optional details**: platform, username, followers, following, posts, account age, verified badge, bio, caption, and how the account contacted you
 - **Fetch from profile link**: reads a public profile's link-preview data (name, photo, counts, bio) and fills the form for you
-- **Google Lens in one click**: sends the uploaded image straight to Google Lens in a new tab. Bing, Yandex and TinEye links appear when the image came from a link. Also offers Google searches for the name or username
+- **Reverse image search**: when the backend is deployed (for example on Render), the photo is hosted for 15 minutes and opens in Google Lens, Bing, Yandex and TinEye in one click. On localhost the app copies the image and opens Google Lens, where you press Ctrl/Cmd+V. Also offers Google searches for the name or username
 - **Score breakdown**: profile photo, account behaviour, bio language and file metadata
 - **Metadata forensics**: reads EXIF, XMP and C2PA data for camera details or AI generator signatures (Stable Diffusion, Midjourney, DALL-E, Firefly and others)
 - **Rule-based account signals**: transparent rules for follower ratio, post count, username pattern and scam keywords
