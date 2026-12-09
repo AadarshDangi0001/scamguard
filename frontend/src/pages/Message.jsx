@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, MessageSquareText } from 'lucide-react';
 import LoadingSteps from '../components/LoadingSteps';
 import MessageResult from '../components/MessageResult';
@@ -32,12 +32,18 @@ export default function Message() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const resultRef = useRef(null);
+  const showResultArea = () =>
+    requestAnimationFrame(() =>
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
 
   const submit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
     setResult(null);
+    showResultArea();
     try {
       const res = await analyzeMessage({ text, platform, sender });
       setResult(res);
@@ -115,7 +121,7 @@ export default function Message() {
             </button>
           </form>
 
-          <div className="workspace__result">
+          <div className="workspace__result" ref={resultRef}>
             {loading ? (
               <LoadingSteps steps={STEPS} />
             ) : result ? (

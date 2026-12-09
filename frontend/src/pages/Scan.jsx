@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImageUp, Link2, ArrowRight, RotateCcw, ShieldCheck } from 'lucide-react';
 import Dropzone from '../components/Dropzone';
 import ProfileFetcher from '../components/ProfileFetcher';
@@ -22,6 +22,11 @@ export default function Scan() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const resultRef = useRef(null);
+  const showResultArea = () =>
+    requestAnimationFrame(() =>
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
 
   useEffect(() => {
     if (!file) return setPreview('');
@@ -65,7 +70,7 @@ export default function Scan() {
     setError('');
     setLoading(true);
     setResult(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showResultArea();
     try {
       const fd = new FormData();
       if (file) {
@@ -152,7 +157,7 @@ export default function Scan() {
             <p className="hint center">Your photo is sent to the server only for this analysis and is not saved.</p>
           </form>
 
-          <div className="workspace__result">
+          <div className="workspace__result" ref={resultRef}>
             {loading ? (
               <LoadingSteps steps={STEPS} preview={preview} />
             ) : result ? (
