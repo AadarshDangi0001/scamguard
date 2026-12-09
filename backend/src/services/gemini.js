@@ -7,7 +7,7 @@ const hasKey = () => Boolean(process.env.GEMINI_API_KEY) && !process.env.GEMINI_
 export function geminiStatus() {
   return {
     configured: hasKey(),
-    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   };
 }
 

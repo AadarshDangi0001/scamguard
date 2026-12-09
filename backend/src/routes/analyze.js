@@ -19,11 +19,12 @@ const upload = multer({
 
 const clean = (v, max = 1500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-export function bandFor(score) {
-  if (score <= 30) return { band: 'low', verdict: 'Looks genuine' };
+export function bandFor(score, kind = 'profile') {
+  const msg = kind === 'message';
+  if (score <= 30) return { band: 'low', verdict: msg ? 'Looks safe' : 'Looks genuine' };
   if (score <= 60) return { band: 'medium', verdict: 'Needs caution' };
-  if (score <= 80) return { band: 'high', verdict: 'Likely fake' };
-  return { band: 'critical', verdict: 'High-risk scam profile' };
+  if (score <= 80) return { band: 'high', verdict: msg ? 'Likely a scam' : 'Likely fake' };
+  return { band: 'critical', verdict: msg ? 'High-risk scam message' : 'High-risk scam profile' };
 }
 
 const PROFILE_SYSTEM = `You are ScamGuard AI, a trust-and-safety analyst who detects fake, impersonation and scam profiles on social media (Instagram, Facebook, X, LinkedIn, dating apps, Telegram, WhatsApp).
@@ -151,7 +152,7 @@ router.post('/message', async (req, res) => {
     type: 'message',
     createdAt: new Date().toISOString(),
     score,
-    ...bandFor(score),
+    ...bandFor(score, 'message'),
     confidence: clamp(ai.confidence ?? 0),
     scamCategory: ai.scamCategory,
     summary: ai.summary,
